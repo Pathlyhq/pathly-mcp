@@ -1,5 +1,7 @@
 # Serveur MCP de Pathly
 
+[![Pathly MCP server](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp)
+
 Demandez à votre assistant d'IA si votre site marche.
 
 [Pathly](https://pathlyhq.com) rejoue dans un vrai navigateur les parcours importants de votre site (formulaire de contact, connexion, commande jusqu'à la page de paiement, sans payer) et vous dit en mots simples quand l'un casse. Ce serveur MCP l'apporte à Claude, Cursor, VS Code, ChatGPT de bureau, Codex, Gemini CLI, Mistral Vibe et à tout client capable de lancer un serveur MCP local.
@@ -78,6 +80,10 @@ N'enregistrez jamais une clé dans un dépôt.
 - Les appels portent le nom de votre assistant, pour que Pathly compte l'usage par client.
 
 Vos questions et les réponses de Pathly sont aussi traitées par l'assistant que vous utilisez, selon ses propres conditions.
+
+## Sur Glama
+
+La [fiche Glama](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp) donne la description, la licence et la note de ce serveur.
 
 ## Liens
 

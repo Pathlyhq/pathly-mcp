@@ -1,5 +1,7 @@
 # Pathly MCP server
 
+[![Pathly MCP server](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp)
+
 Ask your AI assistant whether your website works.
 
 [Pathly](https://pathlyhq.com) replays the important paths of your website in a real browser (contact form, login, checkout up to the payment page, without paying) and tells you in plain words when one breaks. This MCP server brings it to Claude, Cursor, VS Code, ChatGPT desktop, Codex, Gemini CLI, Mistral Vibe and any other client that can run a local MCP server.
@@ -114,6 +116,10 @@ Tool names are in French, their descriptions are in English and French: you can 
 - Calls carry the name of your assistant, so that Pathly can count usage by client.
 
 What you ask, and what Pathly answers, is also processed by the assistant you use, under its own terms.
+
+## On Glama
+
+The [Glama listing](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp) shows this server's description, licence and score.
 
 ## Links
 
