@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.pathlyhq/pathly",
+  "title": "Pathly",
+  "description": "Ask your assistant whether your website works, why a user path failed, and replay it.",
+  "websiteUrl": "https://pathlyhq.com",
+  "repository": {
+    "url": "https://github.com/Pathlyhq/pathly-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@pathly/mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "PATHLY_API_KEY",
+          "description": "Pathly API key (sp_...), created in Pathly, Developer, API keys",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "PATHLY_DROITS",
+          "description": "read (default), or read,action to also allow replaying, activating and pausing",
+          "isRequired": false,
+          "format": "string",
+          "default": "read"
+        }
+      ]
+    }
+  ]
+}

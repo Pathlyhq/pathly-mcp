@@ -1,0 +1,63 @@
+{
+  "name": "@pathly/mcp",
+  "version": "0.1.0",
+  "description": "Pathly MCP server: ask your AI assistant whether your website works, why a user path failed, and replay it.",
+  "type": "module",
+  "bin": {
+    "pathly-mcp": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.fr.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "pathly",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "website-monitoring",
+    "synthetic-monitoring",
+    "uptime",
+    "e2e-testing",
+    "ai-agent"
+  ],
+  "homepage": "https://pathlyhq.com",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "mcpName": "com.pathlyhq/pathly",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pathlyhq/pathly-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Pathlyhq/pathly-mcp/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
