@@ -4,6 +4,20 @@ All notable changes to `@pathly/mcp` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-29
+
+Needs Pathly 0.7.2.
+
+### Added
+
+- `proposer_scenario`: your assistant writes a scenario, Pathly tries it in a
+  real browser and returns the proof, or the step to fix. Once proven, it waits
+  paused in your account: only a person activates it.
+- The server tells the assistant when to do it: a critical feature, a bug fix, a
+  release. Ready-made instructions in `assistants/` (AGENTS.md, Cursor rule,
+  Claude Code plugin).
+- `annoncer_mise_a_jour` takes `version` and `lien_commit`, shown on the charts.
+
 ## [0.1.0] - 2026-12-23
 
 First public version, for Pathly 0.7.

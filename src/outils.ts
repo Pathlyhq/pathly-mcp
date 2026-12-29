@@ -4,6 +4,7 @@ import type { Confirmer } from "./confirmation.js";
 import { expliquer } from "./diagnostic.js";
 import type { Droit } from "./droits.js";
 import { ErreurPathly } from "./erreurs.js";
+import { outilProposer } from "./outilProposer.js";
 import { devis, NOMS_FREQUENCES, type Frequence } from "./prix.js";
 import { hoteDe, identifiant, libelleFrequence, surLeSite } from "./sites.js";
 import { duSite, guillemets } from "./texte.js";
@@ -28,6 +29,8 @@ export type Outil = {
   descriptionDistante?: string;
   /** Vrai si l'outil change un réglage existant du client. */
   modifie?: boolean;
+  /** Vrai si le serveur distant ne le propose pas. */
+  localSeulement?: boolean;
   /** Vrai si l'outil fait visiter un site sur Internet. */
   visite?: boolean;
   droit: Droit;
@@ -527,7 +530,13 @@ export const OUTILS: readonly Outil[] = [
     async executer(args, { api }) {
       let cibles: Scenario[];
       if (args.scenario) {
-        cibles = [await scenarioPar(api, String(args.scenario))];
+        const s = await scenarioPar(api, String(args.scenario));
+        if (s.enabled !== true)
+          throw new ErreurPathly(
+            "entree_invalide",
+            `${nomScenario(s)} est en pause : la personne l'active d'abord dans l'espace client.`,
+          );
+        cibles = [s];
       } else if (args.site) {
         cibles = (await scenariosDuSite(api, String(args.site))).scenarios.filter(
           (s) => s.enabled === true,
@@ -543,7 +552,14 @@ export const OUTILS: readonly Outil[] = [
       }
       const relances = [];
       for (const s of cibles.slice(0, MAX_REJEUX)) {
-        const r = await api.appeler<{ jobId: string | null }>("POST", `/v1/scenarios/${s.id}/run`);
+        let r: { jobId: string | null };
+        try {
+          r = await api.appeler("POST", `/v1/scenarios/${s.id}/run`);
+        } catch (e) {
+          // Plafond atteint en route : ce qui est déjà relancé est rendu.
+          if (relances.length && e instanceof ErreurPathly && e.status === 429) break;
+          throw e;
+        }
         relances.push({
           id: s.id,
           nom: s.name === null ? null : duSite(s.name),
@@ -552,7 +568,7 @@ export const OUTILS: readonly Outil[] = [
       }
       return {
         resume: `${relances.length} scénario(s) relancé(s). Le résultat arrive en une à deux minutes.`,
-        donnees: { relances, tronque: cibles.length > MAX_REJEUX },
+        donnees: { relances, tronque: relances.length < cibles.length },
       };
     },
   },
@@ -604,8 +620,16 @@ export const OUTILS: readonly Outil[] = [
     lectureSeule: false,
     modifie: true,
     schema: { id },
-    async executer(args, { api }) {
+    async executer(args, { api, confirmer, distant }) {
       const cible = identifiant(String(args.id), "Le scénario");
+      // À distance, l'assistant lit des textes venus du site : jamais de silence sans la personne.
+      if (distant) {
+        await confirmer(
+          `Mettre en pause ${nomScenario(await scenarioPar(api, cible))} : il ne sera plus vérifié ` +
+            "et vous ne recevrez plus d'alerte pour lui. Confirmez-vous ?",
+          `mettre_en_pause ${cible}`,
+        );
+      }
       const maj = await enFrancais(
         api.appeler<Scenario>("PATCH", `/v1/scenarios/${cible}`, { corps: { enabled: false } }),
       );
@@ -627,6 +651,7 @@ export const OUTILS: readonly Outil[] = [
       "la mise à jour et sépare le voulu des régressions probables.",
     droit: "action",
     lectureSeule: false,
+    modifie: true,
     visite: true,
     schema: {
       site,
@@ -652,11 +677,39 @@ export const OUTILS: readonly Outil[] = [
           "Full changelog: free text, Keep a Changelog, commits or release notes; kept private / " +
             "Changelog intégral, gardé privé",
         ),
+      version: z
+        .string()
+        .max(40)
+        .optional()
+        .describe("Version number, shown as is, e.g. v2.4.0 / Numéro de version, affiché tel quel"),
+      lien_commit: z
+        .string()
+        .max(500)
+        .regex(/^https?:\/\/[^\s/@?#]+(?:[/?#]\S*)?$/i)
+        .optional()
+        .describe("Link to the commit or release / Lien vers le commit ou la version"),
     },
-    async executer(args, { api }) {
+    async executer(args, { api, confirmer, distant }) {
       const hote = hoteDe(String(args.site));
-      const corps: Record<string, unknown> = { source: "api" };
-      for (const champ of ["description", "prevu_le", "pages", "changelog"] as const) {
+      // Une annonce adoucit les alertes jusqu'à 6 heures après l'heure prévue.
+      if (distant) {
+        const prevu = args.prevu_le ? duSite(String(args.prevu_le), 40) : "";
+        await confirmer(
+          `Annoncer une mise à jour de ${hote}${prevu ? `, prévue le ${prevu}` : ", maintenant"} : ` +
+            "Pathly rejoue les parcours et adoucit les alertes de ce site jusqu'à 6 heures après. " +
+            "Confirmez-vous ?",
+          `annoncer_mise_a_jour ${hote} ${prevu}`,
+        );
+      }
+      const corps: Record<string, unknown> = { source: "mcp" };
+      for (const champ of [
+        "description",
+        "prevu_le",
+        "pages",
+        "changelog",
+        "version",
+        "lien_commit",
+      ] as const) {
         const v = args[champ];
         if (v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0)) corps[champ] = v;
       }
@@ -711,4 +764,5 @@ export const OUTILS: readonly Outil[] = [
       };
     },
   },
+  outilProposer(),
 ];

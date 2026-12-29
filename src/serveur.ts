@@ -4,7 +4,8 @@ import type { ConfigMcp } from "./config.js";
 import { confirmerPar, type Confirmer } from "./confirmation.js";
 import { ErreurPathly, texteErreur } from "./erreurs.js";
 import { EXCLUS } from "./exclusions.js";
-import { OUTILS, type Contexte } from "./outils.js";
+import { CONSIGNE_PROPOSER } from "./outilProposer.js";
+import { OUTILS, type Contexte, type Outil } from "./outils.js";
 import { grilleLisible } from "./prix.js";
 import { assainir, AVERTISSEMENT } from "./texte.js";
 
@@ -52,7 +53,12 @@ function sansVente(e: unknown, espaceClient: string): unknown {
 export function creerServeur(config: ConfigMcp, options: OptionsServeur = {}): McpServer {
   const mcp = new McpServer(
     { name: "pathly", title: "Pathly", version: VERSION },
-    { instructions: INSTRUCTIONS },
+    {
+      instructions:
+        config.droits.has("action") && !options.distant
+          ? `${INSTRUCTIONS}\n\n${CONSIGNE_PROPOSER}`
+          : INSTRUCTIONS,
+    },
   );
   const api = new ClientApi(config, {
     fetch: options.fetch,
@@ -69,7 +75,7 @@ export function creerServeur(config: ConfigMcp, options: OptionsServeur = {}): M
   };
 
   for (const outil of OUTILS) {
-    if (!config.droits.has(outil.droit)) continue;
+    if (!propose(outil, config, ctx.distant)) continue;
     mcp.registerTool(
       outil.nom,
       {
@@ -146,14 +152,20 @@ export function creerServeur(config: ConfigMcp, options: OptionsServeur = {}): M
       mimeType: "text/markdown",
     },
     async (uri) => ({
-      contents: [{ uri: uri.href, mimeType: "text/markdown", text: documentation(config) }],
+      contents: [
+        { uri: uri.href, mimeType: "text/markdown", text: documentation(config, ctx.distant) },
+      ],
     }),
   );
   return mcp;
 }
 
-function documentation(config: ConfigMcp): string {
-  const lignes = OUTILS.filter((o) => config.droits.has(o.droit)).map(
+/** Outil proposé à cette session : le droit accordé, et le bon serveur. */
+const propose = (o: Outil, config: ConfigMcp, distant: boolean) =>
+  config.droits.has(o.droit) && !(distant && o.localSeulement);
+
+function documentation(config: ConfigMcp, distant: boolean): string {
+  const lignes = OUTILS.filter((o) => propose(o, config, distant)).map(
     (o) => `- \`${o.nom}\` (${o.droit}) : ${o.titre}`,
   );
   return [

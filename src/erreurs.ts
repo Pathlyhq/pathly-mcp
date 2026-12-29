@@ -16,6 +16,7 @@ export type CodeErreur =
   | "confirmation_refusee"
   | "introuvable"
   | "entree_invalide"
+  | "scenario_refuse"
   | "api";
 
 export class ErreurPathly extends Error {

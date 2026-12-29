@@ -3,7 +3,7 @@ import type { Droit } from "./droits.js";
 import { ErreurPathly } from "./erreurs.js";
 import { routeAutorisee, type Methode } from "./exclusions.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 /** Source envoyée à chaque appel : Pathly compte l'usage par assistant. */
 export const SOURCE = "agent-ia";
