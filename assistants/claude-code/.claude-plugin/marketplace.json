@@ -1,0 +1,14 @@
+{
+  "name": "pathly",
+  "description": "Pathly for coding assistants",
+  "owner": {
+    "name": "Pathly"
+  },
+  "plugins": [
+    {
+      "name": "pathly",
+      "source": "./plugins/pathly",
+      "description": "Pathly tries, in a real browser, the scenario your assistant writes"
+    }
+  ]
+}

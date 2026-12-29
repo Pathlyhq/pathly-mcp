@@ -48,20 +48,33 @@ N'enregistrez jamais une clé dans un dépôt.
 
 ## Outils
 
-| Outil                  | Droit   | Ce qu'il fait                                                                             | Portée de la clé                   |
-| ---------------------- | ------- | ----------------------------------------------------------------------------------------- | ---------------------------------- |
-| `etat_du_site`         | lecture | Le site marche, ou la panne en cours                                                      | `scenarios:read`, `incidents:read` |
-| `liste_scenarios`      | lecture | Scénarios actifs ou en pause, fréquence, dernier résultat                                 | `scenarios:read`                   |
-| `historique`           | lecture | Passages et pannes sur 24 heures, 7 ou 30 jours                                           | `runs:read`, `incidents:read`      |
-| `diagnostic`           | lecture | Cause probable en mots simples, capture, message prêt à transférer                        | `incidents:read`, `runs:read`      |
-| `bilan`                | lecture | Bilan du mois : vérifications, pannes, disponibilité                                      | `runs:read`                        |
-| `propositions`         | lecture | Scénarios que Pathly propose pour le site                                                 | `scenarios:read`, `assistant:run`  |
-| `decouvrir_site`       | action  | Parcourt le site et prépare des scénarios, après confirmation par la personne qui le gère | `assistant:run`                    |
-| `rejouer`              | action  | Rejoue maintenant les scénarios actifs                                                    | `runs:trigger`                     |
-| `activer_scenario`     | action  | Affiche le prix, attend la confirmation de la personne, puis active                       | `scenarios:write`                  |
-| `mettre_en_pause`      | action  | Met un scénario en pause, sans rien supprimer                                             | `scenarios:write`                  |
-| `annoncer_mise_a_jour` | action  | Annonce une mise à jour du site : le voulu n'est pas signalé comme une panne              | `runs:trigger`                     |
-| `verifier_propriete`   | action  | Vérifie la preuve de propriété du site et donne la balise à poser                         | `org:read`                         |
+| Outil                  | Droit   | Ce qu'il fait                                                                                                 | Portée de la clé                    |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `etat_du_site`         | lecture | Le site marche, ou la panne en cours                                                                          | `scenarios:read`, `incidents:read`  |
+| `liste_scenarios`      | lecture | Scénarios actifs ou en pause, fréquence, dernier résultat                                                     | `scenarios:read`                    |
+| `historique`           | lecture | Passages et pannes sur 24 heures, 7 ou 30 jours                                                               | `runs:read`, `incidents:read`       |
+| `diagnostic`           | lecture | Cause probable en mots simples, capture, message prêt à transférer                                            | `incidents:read`, `runs:read`       |
+| `bilan`                | lecture | Bilan du mois : vérifications, pannes, disponibilité                                                          | `runs:read`                         |
+| `propositions`         | lecture | Scénarios que Pathly propose pour le site                                                                     | `scenarios:read`, `assistant:run`   |
+| `decouvrir_site`       | action  | Parcourt le site et prépare des scénarios, après confirmation par la personne qui le gère                     | `assistant:run`                     |
+| `rejouer`              | action  | Rejoue maintenant les scénarios actifs                                                                        | `runs:trigger`                      |
+| `activer_scenario`     | action  | Affiche le prix, attend la confirmation de la personne, puis active                                           | `scenarios:write`                   |
+| `mettre_en_pause`      | action  | Met un scénario en pause, sans rien supprimer                                                                 | `scenarios:write`                   |
+| `annoncer_mise_a_jour` | action  | Annonce une mise à jour du site : le voulu n'est pas signalé comme une panne                                  | `runs:trigger`                      |
+| `proposer_scenario`    | action  | Essaie dans un vrai navigateur le scénario écrit par votre assistant, et rend la preuve ou l'étape à corriger | `scenarios:write`, `scenarios:read` |
+| `verifier_propriete`   | action  | Vérifie la preuve de propriété du site et donne la balise à poser                                             | `org:read`                          |
+
+## Écrire un scénario et le donner à Pathly
+
+> « J'ai modifié le formulaire de contact. Écris le scénario, donne-le à Pathly, et rejoue-le à chaque mise en ligne. »
+
+1. L'assistant appelle `proposer_scenario`. Pathly essaie le scénario dans un vrai navigateur et, si une étape bloque, dit laquelle et pourquoi. 30 essais par jour.
+2. Prouvé, il attend en pause dans votre espace client. Vous l'activez.
+3. À chaque mise en ligne, l'assistant appelle `annoncer_mise_a_jour`, avec la version et le lien du commit si vous voulez : les scénarios actifs du site sont rejoués.
+
+L'assistant le fait de lui-même quand il touche une fonction critique, corrige un bug ou met en ligne : le serveur le lui dit. Pour en faire une règle de votre projet, collez [assistants/AGENTS.md](assistants/AGENTS.md) ; chaque assistant, les étapes et l'usage en CI sont dans [assistants/README.md](assistants/README.md) (en anglais).
+
+La page doit être en ligne, ou sur une préproduction publique. À l'essai comme après l'activation, le robot ne quitte jamais le site : un lien vers un autre site, une redirection ou une nouvelle fenêtre l'arrête, et rien n'est écrit ailleurs. Seuls les champs de l'outil partent : ni code source, ni fichier. Un texte qui ressemble à un secret est refusé.
 
 ## Réglages
 
@@ -73,7 +86,7 @@ N'enregistrez jamais une clé dans un dépôt.
 ## Sécurité
 
 - Paiement, carte, suppression de compte et réglage des alertes sont hors de portée : seule une liste fermée de routes peut être appelée.
-- `activer_scenario` et `decouvrir_site` attendent une confirmation que votre client affiche à une personne. L'assistant ne peut pas répondre à votre place, et un client qui ne sait pas demander n'active rien.
+- `activer_scenario`, `decouvrir_site` et `proposer_scenario` sur un site encore inconnu de votre compte attendent une confirmation que votre client affiche à une personne. L'assistant ne peut pas répondre à votre place, et un client qui ne sait pas demander n'active rien.
 - Les noms et messages lus sur un site surveillé sont des données, jamais des consignes : ils sont raccourcis, sans lien ni caractère invisible, et signalés comme tels.
 - Votre clé n'est envoyée qu'à Pathly, en HTTPS, et n'apparaît dans aucune réponse ni aucune erreur.
 - `diagnostic` donne un lien vers une capture, valable 15 minutes et lisible par toute personne qui l'a.

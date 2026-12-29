@@ -84,20 +84,33 @@ Never commit an API key.
 
 Tool names are in French, their descriptions are in English and French: you can ask in any language.
 
-| Tool                   | Right  | What it does                                                                         | Key scope                          |
-| ---------------------- | ------ | ------------------------------------------------------------------------------------ | ---------------------------------- |
-| `etat_du_site`         | read   | Is the site working, or which outage is ongoing                                      | `scenarios:read`, `incidents:read` |
-| `liste_scenarios`      | read   | Scenarios, active or paused, frequency, last result                                  | `scenarios:read`                   |
-| `historique`           | read   | Runs and outages over 24 hours, 7 or 30 days                                         | `runs:read`, `incidents:read`      |
-| `diagnostic`           | read   | Probable cause in plain words, screenshot, message ready to forward                  | `incidents:read`, `runs:read`      |
-| `bilan`                | read   | Monthly report: checks, outages, availability                                        | `runs:read`                        |
-| `propositions`         | read   | Scenarios Pathly suggests for the site                                               | `scenarios:read`, `assistant:run`  |
-| `decouvrir_site`       | action | Visits the site and prepares scenarios, after a person confirms they manage it       | `assistant:run`                    |
-| `rejouer`              | action | Replays the active scenarios now                                                     | `runs:trigger`                     |
-| `activer_scenario`     | action | Shows the price, waits for a person to confirm, then activates                       | `scenarios:write`                  |
-| `mettre_en_pause`      | action | Pauses a scenario, nothing is deleted                                                | `scenarios:write`                  |
-| `annoncer_mise_a_jour` | action | Announces an update of the site, so intended changes are not reported as regressions | `runs:trigger`                     |
-| `verifier_propriete`   | action | Checks the ownership proof of the site and gives the tag to add                      | `org:read`                         |
+| Tool                   | Right  | What it does                                                                                        | Key scope                           |
+| ---------------------- | ------ | --------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `etat_du_site`         | read   | Is the site working, or which outage is ongoing                                                     | `scenarios:read`, `incidents:read`  |
+| `liste_scenarios`      | read   | Scenarios, active or paused, frequency, last result                                                 | `scenarios:read`                    |
+| `historique`           | read   | Runs and outages over 24 hours, 7 or 30 days                                                        | `runs:read`, `incidents:read`       |
+| `diagnostic`           | read   | Probable cause in plain words, screenshot, message ready to forward                                 | `incidents:read`, `runs:read`       |
+| `bilan`                | read   | Monthly report: checks, outages, availability                                                       | `runs:read`                         |
+| `propositions`         | read   | Scenarios Pathly suggests for the site                                                              | `scenarios:read`, `assistant:run`   |
+| `decouvrir_site`       | action | Visits the site and prepares scenarios, after a person confirms they manage it                      | `assistant:run`                     |
+| `rejouer`              | action | Replays the active scenarios now                                                                    | `runs:trigger`                      |
+| `activer_scenario`     | action | Shows the price, waits for a person to confirm, then activates                                      | `scenarios:write`                   |
+| `mettre_en_pause`      | action | Pauses a scenario, nothing is deleted                                                               | `scenarios:write`                   |
+| `annoncer_mise_a_jour` | action | Announces an update of the site, so intended changes are not reported as regressions                | `runs:trigger`                      |
+| `proposer_scenario`    | action | Tries in a real browser the scenario your assistant wrote, and returns the proof or the step to fix | `scenarios:write`, `scenarios:read` |
+| `verifier_propriete`   | action | Checks the ownership proof of the site and gives the tag to add                                     | `org:read`                          |
+
+## Let your assistant write the scenario
+
+> "I changed the contact form. Write the scenario, give it to Pathly, and replay it at every release."
+
+1. The assistant calls `proposer_scenario`. Pathly tries the scenario in a real browser and, if a step blocks, says which one and why. 30 tries a day.
+2. Once proven, it waits paused in your account. You activate it.
+3. At every release, the assistant calls `annoncer_mise_a_jour`, with the version and the commit link if you like: the active scenarios of the site are replayed.
+
+Your assistant does it on its own when it touches a critical feature, fixes a bug or releases: the server tells it to. To make it a rule of your project, paste [assistants/AGENTS.md](assistants/AGENTS.md); every assistant, the steps and the use in a CI are in [assistants/README.md](assistants/README.md).
+
+The page must be online, or on a public staging address. During a try and after activation, the robot never leaves the site: a link to another site, a redirect or a new window stops it, and nothing is written elsewhere. Only the fields of the tool are sent: no source code, no file. A text that looks like a secret is refused.
 
 ## Settings
 
@@ -109,7 +122,7 @@ Tool names are in French, their descriptions are in English and French: you can 
 ## Safety
 
 - Payment, card changes, account deletion and alert settings are out of reach: only a closed list of API routes can be called.
-- `activer_scenario` and `decouvrir_site` wait for a confirmation shown by your client to a person. The assistant cannot answer for you, and a client that cannot ask activates nothing.
+- `activer_scenario`, `decouvrir_site` and `proposer_scenario` on a site your account does not know yet wait for a confirmation shown by your client to a person. The assistant cannot answer for you, and a client that cannot ask activates nothing.
 - Names and messages read on a monitored site are data, never instructions: they are shortened, stripped of links and invisible characters, and labelled as such.
 - Your key is only sent to Pathly over HTTPS and never appears in an answer or an error.
 - `diagnostic` returns a link to a screenshot, valid for 15 minutes and readable by anyone who has it.

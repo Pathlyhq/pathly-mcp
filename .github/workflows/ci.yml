@@ -1,0 +1,37 @@
+# Checks that the package installs and builds. It never publishes anything.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --fund=false
+      - run: npm run build
+      - name: The server starts and lists its tools
+        run: |
+          node --input-type=module -e '
+          import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+          import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+          const c = new Client({ name: "ci", version: "1" });
+          await c.connect(new StdioClientTransport({ command: "node", args: ["dist/bin.js"], env: { PATH: process.env.PATH, PATHLY_API_KEY: "sp_ci", PATHLY_DROITS: "read,action" } }));
+          const n = (await c.listTools()).tools.map((t) => t.name);
+          console.log(n.length, n.join(","));
+          if (n.length !== 13) process.exit(1);
+          await c.close();'

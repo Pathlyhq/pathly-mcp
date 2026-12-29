@@ -1,0 +1,30 @@
+{
+  "name": "pathly",
+  "version": "0.2.0",
+  "description": "Pathly tries, in a real browser, the scenario your assistant writes",
+  "author": {
+    "name": "Pathly",
+    "url": "https://pathlyhq.com"
+  },
+  "homepage": "https://pathlyhq.com",
+  "license": "MIT",
+  "mcpServers": {
+    "pathly": {
+      "command": "npx",
+      "args": ["-y", "@pathly/mcp"],
+      "env": {
+        "PATHLY_API_KEY": "${user_config.api_key}",
+        "PATHLY_DROITS": "lecture,action"
+      }
+    }
+  },
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Pathly API key",
+      "description": "Pathly, Developer, API keys. Starts with sp_",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

@@ -53,8 +53,26 @@ export const ROUTES_AUTORISEES: readonly RouteAutorisee[] = [
     methode: "POST",
     chemin: new RegExp(`^/v1/sites/${HOTE}/deployed$`),
     droit: "action",
-    champs: ["source", "description", "prevu_le", "pages", "changelog"],
+    champs: ["source", "description", "prevu_le", "pages", "changelog", "version", "lien_commit"],
   },
+  {
+    // Scénario écrit par l'assistant : essayé, rangé en pause, jamais activé.
+    methode: "POST",
+    chemin: /^\/v1\/scenario-proposals$/,
+    droit: "action",
+    champs: [
+      "nom",
+      "adresse",
+      "etapes",
+      "pourquoi",
+      "objectif",
+      "reussite",
+      "version",
+      "garder_les_deux",
+      "site_confirme",
+    ],
+  },
+  { methode: "GET", chemin: new RegExp(`^/v1/scenario-proposals/${ID}$`), droit: "action" },
   {
     methode: "PATCH",
     chemin: new RegExp(`^/v1/scenarios/${ID}$`),
