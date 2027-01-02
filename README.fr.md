@@ -1,5 +1,7 @@
 # Serveur MCP de Pathly
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-pathlyhq-pathly-mcp-715ce0a9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-pathlyhq-pathly-mcp-715ce0a9)
+
 [![Pathly MCP server](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Pathlyhq/pathly-mcp)
 
 Demandez à votre assistant d'IA si votre site marche.
